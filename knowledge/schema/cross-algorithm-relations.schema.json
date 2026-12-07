@@ -1,0 +1,56 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/phr-devil/PD-RW-Experience-Next/raw/main/knowledge/schema/cross-algorithm-relations.schema.json",
+  "title": "Cross-algorithm relation edge",
+  "description": "One JSONL line = one typed directed edge between stable knowledge node IDs. Actual data stays outside the public repo.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["from", "to", "relation", "evidence", "confidence", "source_scope"],
+  "properties": {
+    "from": {
+      "type": "string",
+      "pattern": "^(THE|ALG|MOD|PRI|EXP|CASE)-[A-Z0-9-]+$",
+      "description": "Stable source node ID: theory / algorithm / source module / principle / experience / case."
+    },
+    "to": {
+      "type": "string",
+      "pattern": "^(THE|ALG|MOD|PRI|EXP|CASE)-[A-Z0-9-]+$"
+    },
+    "relation": {
+      "enum": [
+        "related_to",
+        "combines_with",
+        "refines",
+        "provides_tool_for",
+        "transfers_to",
+        "conflicts_with",
+        "supports",
+        "instantiated_by"
+      ]
+    },
+    "evidence": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Public URL/citation or a private reference label; never an unpublished result in the public repo."
+    },
+    "confidence": {
+      "enum": ["candidate", "hypothesis", "attested"],
+      "description": "Must mirror the source status. Never promote candidate/hypothesis to attested without new evidence."
+    },
+    "source_scope": {
+      "enum": ["public", "private"],
+      "description": "private edges must not be committed to this repository."
+    },
+    "native_observation_id": {
+      "type": "string",
+      "pattern": "^O-[0-9a-f]{16}$",
+      "description": "Optional back-pointer to an EvoScientist observation file."
+    },
+    "legacy_edge_id": {
+      "type": "string",
+      "description": "Optional old v0.6 edge identifier for traceability."
+    },
+    "note": { "type": "string" },
+    "created_at": { "type": "string", "format": "date-time" }
+  }
+}
