@@ -18,15 +18,19 @@ A/B 两层完全来自上游，不修改源码；C 层是本 fork 唯一新增�
 
 ```
 knowledge/
+  INDEX.md                                      # 聚合统计与访问入口（无私有内容）
   schema/cross-algorithm-relations.schema.json   # C 层边的 JSON Schema（无数据）
   templates/relations.jsonl                      # 公开示例边（占位节点）
   templates/observation.md                       # 映射到 A 层的观察模板
   skills/cross-algorithm-graph/SKILL.md          # 可移植技能，任何 Agent 可直接读取
+  tools/migrate_v06.py                           # 幂等迁移脚本（只写私有库）
+  tools/verify_migration.py                      # 只读完整性核验
+  tools/query.py                                 # 轻量跨 Agent 检索入口
 MIGRATION.md                                     # v0.6 → A/B/C 层的迁移方案
 HANDOFF.md                                       # 项目状态与交接
 ```
 
-实际知识数据 **不在本仓库**。推荐私有位置：`D:/workbuddy-work/private-knowledge/relations.jsonl`（或由环境变量 `PD_RW_KNOWLEDGE_DIR` 指定）。仓库内只保留 schema 与示例。
+实际知识数据 **不在本仓库**。FORK-02 已迁入由 `PD_RW_KNOWLEDGE_DIR` 指定的私有库，含 `ledger/`（508 条目、210 边、28 假设、21 经验、14 模块、40 事件、ID 映射）、`assets/`（代码、证据、综合认识、原始记录）、`exports/sanitized/`（369 条脱敏导出）、`reuse/`（WorkBuddy 演示）与 `manifest.json`。仓库内只保留 schema、模板、工具与聚合统计。
 
 ## 3. 与上游格式的对应关系
 
@@ -39,10 +43,12 @@ HANDOFF.md                                       # 项目状态与交接
 
 | Agent | 读取 B 层技能 | 读取 A/C 层知识 |
 |---|---|---|
-| EvoScientist | 会话内 `/install-skill <路径或 owner/repo@skill>`，或工具 `skill_manager(action="install", source=...)` | 原生工具 `search_observations` / `read_memory`；C 层按 JSONL 文件读取 |
-| WorkBuddy | 复制 `SKILL.md` 到 `~/.workbuddy/skills/<name>/`，作为本地技能加载 | 通过资料库/文件检索读取 Markdown 与 JSONL |
-| Codex / Gemini CLI | 官方方式 `npx skills add EvoScientist/EvoSkills`；本 fork 技能按本地路径安装 | 直接读取纯文本 JSONL / Markdown |
-| ChatGPT / Antigravity | 以知识文件或项目文件形式上传 `SKILL.md` | 上传导出后的 Markdown/JSONL 快照 |
+| EvoScientist | 会话内 `/install-skill <路径或 owner/repo@skill>`，或工具 `skill_manager(action="install", source=...)` | 原生工具 `search_observations` / `read_memory` 检索 397 条观察；类型化关系仍走 JSONL |
+| WorkBuddy | 复制 `SKILL.md` 到 `~/.workbuddy/skills/<name>/`，作为本地技能加载 | 运行 `knowledge/tools/query.py --query ... --json` 按需取回，无需读全库 |
+| Codex / Gemini CLI / Antigravity | 官方方式 `npx skills add EvoScientist/EvoSkills`；本 fork 技能按本地路径安装 | 运行同一个纯 Python 检索工具，或读取其 JSON 输出 |
+| ChatGPT | 以知识文件或项目文件形式上传 `SKILL.md` | 上传 `exports/sanitized/` 中经人工复核的脱敏快照 |
+
+**按需检索工具**：`knowledge/tools/query.py` 复用上游 `search_documents`（ASCII 词 + CJK 二元切分 + IDF），支持 `--query`、`--scope public`、`--kind`、`--id` 与 `--related`，只输出命中的标题/ID/状态/证据等级/来源/少量片段。默认 `all` 会返回私有 case，输出不得直接外发；对外只能使用 `--scope public`。
 
 **最小可移植单元**：`SKILL.md` + `references/`（纯文本、无私有依赖）。所有 Agent 均能读取，但只有 EvoScientist 会自动维护 A 层记忆、只有支持 skill 协议的 Agent 会自动激活 B 层技能。
 
@@ -52,3 +58,12 @@ HANDOFF.md                                       # 项目状态与交接
 - 禁止进入公开仓库：旧库 13 条 case 条目、含本地绝对路径的 `extra` 字段、原始抓取缓存/运行日志/prompt/费用记录、私有项目派生的 `EXPERIENCE_IMPORT_READY.jsonl` 与 `REUSABLE_MODULES.jsonl`、未发表假设与原始证据。
 - 状态语义：旧库 480 条 `CANDIDATE`、28 条 `HYPOTHESIS`、**0 条 `ATTESTED`**；迁移后不得把候选或假设表述为既定结论。
 - 许可证：DeepXDE（LGPL-2.1）、部分模块 GPL-3.0 或未标注，ResearchAgent/DS-Agent 无 LICENSE；只引用设计思想，不复制代码进公开仓库。
+- 公开仓库不得包含私有库路径、条目正文、case、原始证据或 `exports/sanitized/` 内容；聚合统计见 `knowledge/INDEX.md`。
+
+## 6. FORK-02 迁移后实际状态
+
+- 508 条全部进入私有 ledger，原始 ID 与资产 ID、原生观察 ID 映射完整；210 条边全部映射且无悬空；28 条假设全部 `UNVERIFIED`；另有 16 条阶段草案为子集。
+- 397 条进入 EvoScientist 原生观察（369 条公开安全检查条目 + 28 条假设）；13 条 case 与私有条目只留在 ledger。
+- 21 条科研经验、14 条可复用模块元数据、8 个自研核心模块、3 个 MIT vendor 模块、审计报告与冻结哈希分别归类存放；代码不进公开仓库。
+- 幂等指纹 `7f0301ea1990454404b64a32b99d42118860058abf3445b62907cc8e3cc8cd90`，连续运行不变；`verify_migration.py` 报告 PASS。
+- WorkBuddy 已用 `query.py` 完成一次检索与复用演示（私有库 `reuse/demo_2026-12-07.md`）；EvoScientist LLM 后端未配置，真实 agent 轮次仍阻塞。

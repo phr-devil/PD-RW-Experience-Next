@@ -1,4 +1,4 @@
-# MIGRATION.md — 旧 Experience v0.6 知识迁移方案（本轮仅方案，不执行）
+# MIGRATION.md — 旧 Experience v0.6 知识迁移方案（FORK-02 已执行，见 HANDOFF.md 第 8 节）
 
 ## 0. 原则
 
@@ -87,7 +87,7 @@
 
 ## 4. 风险与未决
 
-- `extra.raw` 在 193 条中保留原始记录、126 条为空，需逐字段审阅才能判定是否含未发布结果。
+- `extra.raw` 在 242 条中保留原始记录、266 条为空，已逐字段按路径/键级审阅；正式外发前仍需人工复核。
 - 21 条 `extra` 含本地绝对路径、14 条含 `cleanup_package`、21 条含 `archived_path`，必须脱敏。
 - 8 条假设与 6 条替代路线未实验验证；不得在公开文档中表述为“已证实”。
 - ResearchAgent/DS-Agent 无 LICENSE，DeepXDE LGPL-2.1，部分模块 GPL-3.0/未标注；代码复用需裁定。
