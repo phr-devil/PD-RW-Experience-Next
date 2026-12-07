@@ -1,6 +1,6 @@
 # HANDOFF.md — 项目交接
 
-更新时间：2026-12-07（Asia/Tokyo UTC+9）；FORK-02 迁移已完成（第 8 节），FORK-03 前沿算法深度学习已完成（第 9 节）。
+更新时间：2026-12-07（Asia/Tokyo UTC+9）；FORK-02 迁移完成（第 8 节），FORK-03 前沿学习完成（第 9 节），FORK-04 跨 Agent 复用与创新闭环完成（第 10 节）。
 
 ## 1. Fork 与版本状态
 
@@ -160,3 +160,35 @@ python -m pytest -q --basetemp=<writable-tmp> tests/test_observation_memory.py t
 - 观察入库三次运行最终 `created=0 / skipped=42`，无重复；首次映射器误读 TypedDict 导致 ID 为 null，已从上游去重结果重建，未新增重复观察。
 - **EvoScientist LLM 后端仍未配置**：未执行真实 agent 轮次，未产生付费调用；原创架构与跨域迁移均未实验验证。
 
+
+## 10. FORK-04：跨 Agent 复用与科研创新闭环（已完成）
+
+### 10.1 跨 Agent 复用能力（实测）
+
+- 新增统一入口 `knowledge/tools/reuse.py`：一次 CLI 覆盖 v0.6 / FORK-03 / FORK-04 三层账本（共 **556** 条：508 + 43 + 5），复用上游 `search_documents` 排序器；支持 `--query / --id / --related / --scope / --limit / --host / --manifest`。默认 `public`，私有读取必须显式 `--scope all`。
+- 输出是**按需小包**：资产类别、状态、证据等级、来源、命中片段、类型化边、证据、状态演化与原生观察映射；调用方无需读全库。
+- 宿主状态按实测标注：**WorkBuddy = TESTED**（本地 CLI 实跑，并用检索结果设计 E1）；**EvoScientist = PARTIAL**（原生观察写入 + `search_observation_files` 命中，无 LLM 轮次）；**Codex / Gemini CLI / Antigravity / ChatGPT = UNTESTED**（仅格式可移植，未安装/未调用）。未把未测试宿主标为兼容。
+- 新增可移植技能 `knowledge/skills/cross-agent-knowledge-reuse/SKILL.md`（EvoSkills 官方校验器 PASS）与简明指南 `knowledge/guides/CROSS_AGENT_REUSE.md`。
+- 资产分类：`reference_knowledge` 520、`innovation_hypothesis` 33、`verified_experience` 3；代码蓝本一律 `reference_code`，不冒充可执行。
+
+### 10.2 对照实验 E1：多项式预条件器设计
+
+- 问题：固定 SPD 矩阵（120 维，谱区间 [0.60057, 3.99943]，条件数 6.66），搜索 6 系数多项式 `p` 最小化 `max|1−λp(λ)|`。评估器只用公开数学量，另有探针网格、PCG 迭代与 2.5 倍谱缩放迁移指标。
+- 复用成熟工具：**OpenEvolve v0.4.1（commit `49b201e9`）**负责岛屿/MAP-Elites/评估；因无 LLM 端点，注入本地确定性 OpenAI 兼容变异桩（两臂共用同一生成器与随机流）。**不是**自研进化框架，也**不是** LLM 发现实验。
+- 三臂：无知识增强（无约束单项式系数）、知识增强（仿射不变 Chebyshev 基，来自 `F3-N04`/`F3-T11`）、强基线（SciPy `linprog` minimax，两基各一个）+ 平凡基线。
+- 预算：每臂每 seed 200 次评估 × 5 seed；另有 40 迭代试点、生成器缺陷修订版与大步长 0.30 稳健条件（3 seed）。
+- 主结果：知识臂最佳误差均值 **0.4510**、最小值 0.3402；无知识臂 **0.9997**（5 seed 全部停在初始解）；迁移误差 **2.4448 vs 3.9993**。大步长条件下知识臂 0.7276，优势缩小但未反转。两臂均未达 minimax 下界 **0.014797**，达阈值 0.05 的成功率均为 0。
+- 机制诊断（E1b）：两基最优函数为同一函数（最大差 1.34e−13，minimax 误差相同）；基矩阵 2-范数条件数 **98337.91 → 2.89**；σ=0.02 扰动下单项式误差中位数 58.03、Chebyshev 0.194。结论：知识改善的是**搜索地形**，不是可达函数类。
+- 失效边界：只传新谱区间仍留 1.537 误差（λp≈2.5），必须同时把系数除以尺度才回到 0.0148；硬编码旧区间误差 3798.67。探针网格与搜索网格误差差 ~1e−7，本任务未发现网格过拟合。
+
+### 10.3 反馈学习与状态演化
+
+- 新增私有 `fork04/ledger/`：5 条目、5 类型化边、5 证据记录、7 条状态演化记录；`F4-E01/F4-F01/F4-B01` 在**窄范围内**记 `ATTESTED`（证据等级 B），`F4-S01` = CANDIDATE，`F4-N01` = HYPOTHESIS。
+- `F3-N04`、`F3-H01` 经复核**保持原状态**，不因单项实验晋级；`F4-E01 → F3-N04` 的边置信标为 `hypothesis`。
+- 4 条真实结果/边界/原则写入 EvoScientist 原生观察（ID 见私有映射表）；二次运行零新增，幂等。
+- F4 边通过 JSON Schema 校验（`F4-` 前缀已加入 schema）；新技能通过 EvoSkills 校验器。
+
+### 10.4 必要修改与剩余限制
+
+- **上游源码仍零改动**；新增公开文件：`knowledge/tools/reuse.py`、`knowledge/skills/cross-agent-knowledge-reuse/SKILL.md`、`knowledge/guides/CROSS_AGENT_REUSE.md`；更新 `knowledge/schema/cross-algorithm-relations.schema.json`、`HANDOFF.md`、`KNOWLEDGE.md`、`knowledge/INDEX.md`。
+- 限制：无模型后端，未做真实 EvoScientist agent 轮次；E1 只用一个数学问题与确定性变异桩，不能外推到 LLM 搜索；`F4-N01` 未验证；两臂都未达 minimax 下界；原始日志与私有账本未上传公开仓库；未产生付费调用。

@@ -29,6 +29,9 @@ knowledge/
   tools/ingest_fork03.py                         # FORK-03 学习成果 → EvoScientist 原生记忆（幂等）
   tools/query_frontier.py                        # FORK-03 前沿知识按需检索
   tools/verify_frontier.py                       # FORK-03 账本只读完整性核验
+  tools/reuse.py                                 # FORK-04 统一跨 Agent 按需检索入口
+  skills/cross-agent-knowledge-reuse/SKILL.md    # FORK-04 可移植调用技能
+  guides/CROSS_AGENT_REUSE.md                    # 简明使用指南与宿主实测状态
 MIGRATION.md                                     # v0.6 → A/B/C 层的迁移方案
 HANDOFF.md                                       # 项目状态与交接
 ```
@@ -55,7 +58,9 @@ HANDOFF.md                                       # 项目状态与交接
 
 **FORK-03 检索工具**：`knowledge/tools/query_frontier.py` 用同一上游排序器检索前沿学习账本，支持 `--query`、`--kind`、`--status`、`--scope public`、`--id ... --related --json`。`--id --related` 同时返回类型化边、证据记录、可证伪假设与原生观察映射，可追溯新旧知识连接。输入仍是纯文本，任何 Agent 都能调用。
 
-**最小可移植单元**：`SKILL.md` + `references/`（纯文本、无私有依赖）。所有 Agent 均能读取，但只有 EvoScientist 会自动维护 A 层记忆、只有支持 skill 协议的 Agent 会自动激活 B 层技能。
+**FORK-04 统一入口**：`knowledge/tools/reuse.py` 覆盖 v0.6 / FORK-03 / FORK-04 三层账本（556 条），默认 `--scope public`，私有读取需 `--scope all`；`--host` 会如实报告宿主状态（TESTED / PARTIAL / UNTESTED），不把未测试宿主说成兼容；`--manifest` 给出资产类别计数与宿主实测记录。输出为小批量 bundle，含资产类别、状态、证据、类型化边与状态演化，调用方无需读全库。
+
+**最小可移植单元**：`SKILL.md` + `references/`（纯文本、无私有依赖）。所有 Agent 均能读取，但只有 EvoScientist 会自动维护 A 层记忆、只有支持 skill 协议的 Agent 会自动激活 B 层技能。宿主实测状态见 `knowledge/guides/CROSS_AGENT_REUSE.md`。
 
 ## 5. 隐私边界（强制）
 
@@ -81,3 +86,13 @@ HANDOFF.md                                       # 项目状态与交接
 - B 层候选：`evaluator-first-discovery`、`falsification-gated-memory` 通过 EvoSkills 官方校验，但仅存私有候选目录，**未安装、未晋升**；晋升需过证伪门禁与人工审批。
 - 跨 Agent：使用 `query_frontier.py --json` 获取按需结果；`--scope public` 只返回公开文献来源条目，原创候选与失败案例仍留私有库。
 - 完整性：`verify_frontier.py` 报告 PASS，指纹 `03d69a98…ca010c`；FORK-02 冻结层指纹 `7f0301ea…cd90` 不受影响。
+
+## 8. FORK-04 验证闭环层
+
+- 私有账本 `fork04/ledger/`：5 条目、5 类型化边（`F4-` 前缀已加入 schema）、5 证据记录、7 条状态演化、4 条原生观察映射。`F4-E01/F4-F01/F4-B01` 为窄范围 `ATTESTED`（grade B），`F4-S01` = CANDIDATE，`F4-N01` = HYPOTHESIS。
+- 实验资产在私有 `fork04/experiments/`：`evaluator.py`、`stub_llm_server.py`、`run_experiment.py`、`diagnose_landscape.py` 与 `results/`（原始评估日志、聚合、诊断、试点与稳健条件）。复用 OpenEvolve v0.4.1 commit `49b201e9`，未自研进化框架。
+- 关键实测：知识臂（Chebyshev 结构保持表示）最佳误差均值 0.4510 vs 无知识臂 0.9997；迁移误差 2.4448 vs 3.9993；两基共享同一 minimax 最优函数（0.014797），差异来自条件数（98337.91 vs 2.89）。失败与大步长反例同时入库。
+- 原生 A 层增量：4 条观察（ID 存于私有映射表），二次运行零新增；`search_observation_files` 实测命中。
+- B 层新增：`cross-agent-knowledge-reuse` 技能（EvoSkills 校验 PASS）；未安装到 EvoScientist，未晋升。
+- 宿主实测：WorkBuddy TESTED；EvoScientist PARTIAL（无 agent 轮次）；Codex/Gemini CLI/Antigravity/ChatGPT UNTESTED。UNTESTED 不等于不兼容，只表示未验证。
+- 公开边界：本仓库只有工具、schema、技能与文档；F4 原始日志、私有账本与实验代码均未上传。

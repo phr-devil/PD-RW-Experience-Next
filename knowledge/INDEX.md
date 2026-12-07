@@ -69,12 +69,28 @@ python knowledge/tools/query_frontier.py --id F3-N01 --related --json
 - `verify_frontier.py` 只读核验新层完整性；`ingest_fork03.py` 幂等写入原生记忆。
 - 本层不含私有案例、原始证据或未发表结果；原创候选只以聚合统计出现。
 
-## 4. 跨 Agent 使用
+## 4. 跨 Agent 使用（FORK-04 统一入口）
 
-| Agent | 入口 |
+```bash
+python knowledge/tools/reuse.py --manifest --host <host>
+python knowledge/tools/reuse.py --query "<topic>" --limit 4 --json
+python knowledge/tools/reuse.py --id <ID> --related --scope all --json
+```
+
+`reuse.py` 一次覆盖 v0.6 / FORK-03 / FORK-04 三层账本（共 **556** 条聚合记录），按资产类别返回小包，默认 `public`，私有读取需显式授权。
+
+| 宿主 | 实测状态 |
 |---|---|
-| WorkBuddy / Codex / Gemini CLI / Antigravity / ChatGPT | 运行上述纯 Python 工具，或读取 `--json` 输出；只需本地私有目录读权限 |
-| EvoScientist | 原生 `search_observations` / `read_memory` 检索 397 条观察；类型化关系仍走 JSONL |
+| WorkBuddy | TESTED（本地 CLI 实跑并完成实验设计） |
+| EvoScientist | PARTIAL（原生读写通过；无 LLM 轮次） |
+| Codex / Gemini CLI / Antigravity / ChatGPT | UNTESTED（仅格式可移植） |
+
+未测试宿主不得标记为已兼容。详见 `knowledge/guides/CROSS_AGENT_REUSE.md`。
+
+## 4b. FORK-04 聚合统计（无条目正文）
+
+- 新增验证闭环层：5 条记录（3 条窄范围 ATTESTED、1 CANDIDATE、1 HYPOTHESIS）、5 条类型化边、5 条证据、7 条状态演化。
+- 公开可复用的规则：知识应优先注入**表示与结构约束**而非答案；代码蓝本不是可执行成果；未验证假设不晋级。原始实验日志、私有账本与实验代码均不在本仓库。
 
 ## 5. 发布边界
 
