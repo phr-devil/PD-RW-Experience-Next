@@ -1,6 +1,6 @@
 # 知识资产公开索引（聚合信息，无私有内容）
 
-本文件只给出迁移后的**聚合统计**和**访问方式**，不包含条目正文、标题、证据文件、本地路径或未发表结果。权威数据在仓库外私有目录，由 `PD_RW_KNOWLEDGE_DIR` 指定。
+本仓库只给出迁移后的**聚合统计**和**访问方式**，不包含条目正文、标题、证据文件、本地路径或未发表结果。权威数据在仓库外私有目录，由 `PD_RW_KNOWLEDGE_DIR` 指定。包含 FORK-02 历史迁移与 FORK-03 前沿学习两层，二者独立命名空间、互不覆盖。
 
 ## 1. 迁移后统计（FORK-02，2026-12-07）
 
@@ -42,6 +42,32 @@ python knowledge/tools/query.py --id <legacy-or-asset-id> --related
 - `--id ... --related` 返回该节点及类型化边，用于追溯算法机制之间的迁移/改进/冲突关系。
 - 结果默认只输出标题、ID、状态、证据等级、来源和少量命中片段，不需要读取全库。
 - `verify_migration.py` 可只读核验数量、ID 映射、边端点、隐私与幂等指纹。
+
+## 3b. FORK-03 前沿学习层统计（2026-12-07）
+
+| 资产 | 数量 | 说明 |
+|---|---:|---|
+| 学习条目 | 43 | 来自公开论文/源码的机械机制、理论、原则、失败模式与原创候选 |
+| 类型化关联 | 51 | 含 5 条指向 FORK-02 旧库 ID 的新旧连接 |
+| 证据绑定 | 32 | 论文/源码/WebFetch 核验记录，含 4 条原创综合（无实验） |
+| 可证伪假设 | 8 | 全部 UNVERIFIED，含前提、预期效应与验证器 |
+| EvoScientist 原生观察 | 42 | 与 FORK-02 的 397 条并存，来源可区分 |
+| 候选 Skill | 2 | 通过官方格式校验，未安装未晋升 |
+| Apache-2.0 代码蓝本 | 6 | 仅私有保存，附 commit 与哈希，不声称可执行或已验证 |
+
+状态分布：PUBLISHED 37 / CANDIDATE 1 / HYPOTHESIS 4 / UNIMPLEMENTED_CLAIM 1；`ATTESTED=0`。证据等级 A 22 / B 15 / C 6。
+
+FORK-03 按需检索：
+
+```bash
+export PD_RW_KNOWLEDGE_DIR=<private store path>
+python knowledge/tools/query_frontier.py --query "不变量 novelty 程序搜索" --limit 5
+python knowledge/tools/query_frontier.py --query "proxy evaluator" --scope public --json
+python knowledge/tools/query_frontier.py --id F3-N01 --related --json
+```
+
+- `verify_frontier.py` 只读核验新层完整性；`ingest_fork03.py` 幂等写入原生记忆。
+- 本层不含私有案例、原始证据或未发表结果；原创候选只以聚合统计出现。
 
 ## 4. 跨 Agent 使用
 

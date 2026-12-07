@@ -9,12 +9,12 @@
   "properties": {
     "from": {
       "type": "string",
-      "pattern": "^(THE|ALG|MOD|PRI|EXP|CASE)-[A-Z0-9-]+$",
-      "description": "Stable source node ID: theory / algorithm / source module / principle / experience / case."
+      "pattern": "^(THE|ALG|MOD|PRI|EXP|CASE|F3)-[A-Z0-9-]+$",
+      "description": "Stable source node ID: theory / algorithm / source module / principle / experience / case. F3-* is the FORK-03 frontier-learning namespace."
     },
     "to": {
       "type": "string",
-      "pattern": "^(THE|ALG|MOD|PRI|EXP|CASE)-[A-Z0-9-]+$"
+      "pattern": "^(THE|ALG|MOD|PRI|EXP|CASE|F3)-[A-Z0-9-]+$"
     },
     "relation": {
       "enum": [

@@ -1,6 +1,6 @@
 # HANDOFF.md — 项目交接
 
-更新时间：2026-12-07（Asia/Tokyo UTC+9）；FORK-02 迁移已完成，见第 8 节。
+更新时间：2026-12-07（Asia/Tokyo UTC+9）；FORK-02 迁移已完成（第 8 节），FORK-03 前沿算法深度学习已完成（第 9 节）。
 
 ## 1. Fork 与版本状态
 
@@ -123,4 +123,40 @@ python -m pytest -q --basetemp=<writable-tmp> tests/test_observation_memory.py t
 3. 8 个自研核心模块的许可证未定；14 条模块元数据的来源许可证待裁定。
 4. 397 条原生观察中 2 条首次因 stub 规则被拒、第二次以去重命中的方式取得 ID；已有记录保留，不重复生成。
 5. 28 条假设与 0 条 ATTESTED 的状态必须继续保留，需真实实验回填。
+
+## 9. FORK-03：前沿算法与科研创新机制深度学习（已完成）
+
+### 9.1 实际学习范围与成果
+
+- 深读 AlphaEvolve（arXiv:2506.13131 + 数学续作 2511.02864）、ShinkaEvolve（2509.19349 + 本地源码 commit `c8690823`）、OpenEvolve（本地源码 commit `49b201e9`，v0.4.1）、AI Scientist v1/v2（2408.06292 / 2504.08066）、EvoScientist 论文（2603.08127），重点是**发现机制**而非功能清单。
+- 检索 2026-06-07～12-07 的前沿成果，逐条 WebFetch 核对 arXiv 摘要页；剔除 1 篇已撤稿预印本（2608.24098）与 1 条日期自相矛盾的记录（2611.08502）。
+- 新增独立 FORK-03 私有账本：**43 条目、51 条类型化边、32 条证据绑定、8 条可证伪假设、42 条 EvoScientist 原生观察、2 个候选 Skill、6 份 Apache-2.0 代码蓝本、1 份伪代码文档**。
+- FORK-02 冻结账本未改动：`verify_migration.py` 仍 PASS，指纹 `7f0301ea…cd90`；FORK-03 指纹 `03d69a98…ca010c`。
+
+### 9.2 先进数学与算法机制（要点）
+
+- AlphaEvolve：程序库受 MAP-Elites/岛屿启发；Flash 广度 + Pro 突破；评估器级联；多指标改善单目标靠 prompt 多样性；**演搜索启发式而非直接演解**；4×4 复矩阵 48 次乘法、Borg 0.7%、kissing 592→593。
+- ShinkaEvolve：幂律父代采样 `p∝(i+1)^-α` / 加权 `σ(λ(F−median))/(1+N)`；新颖性拒绝采样（余弦 >0.95 + LLM 复核）；非对称 UCB 模型路由；meta-scratchpad。150 样本圆填充 SOTA。
+- OpenEvolve 源码实证：MAP-Elites 分箱与岛屿迁移确有实现（`database.py`）；**更正**：`selection.py` 只有接口 dataclass，无 elite/diverse 公式；v0.4.1 `coevolution` 演化群体而**不是**评估器。
+- AI Scientist v2：57 节点四阶段树搜索、预算即机制；真实 workshop 论文 6.33/10，代码审查发现 57% 训练/测试重叠而内部评审未发现。
+- 近六月理论：全纯算子 minimax 率 `n^{-2κ²/(2κ²+1)}`；DP-PAC-Bayes 维度无关证书；认证增强泛化界；验证视界不可能三角；Janus 代理评估器共演化（59.1% 更少真实评估）；FGSE 证伪门禁；NHMO/Equation Recast 的算子空间重参数化。
+
+### 9.3 可复用代码与候选技能
+
+- 保存 6 份 Apache-2.0 蓝本（OpenEvolve `selection.py`/`population.py`/`novelty_judge.py`；ShinkaEvolve `tournament.py`/`island_sampler.py`/`bandit_state.py`），附 commit、SHA-256 与声明：仅作蓝本，**不是本项目可执行或已验证成果**。
+- 2 个候选 Skill：`evaluator-first-discovery`、`falsification-gated-memory`，均通过 EvoSkills 官方校验器；状态 CANDIDATE，**未安装、未晋升**。
+
+### 9.4 下一代算法构想（全部 HYPOTHESIS/C，未验证）
+
+- `F3-N01` IGCEPS：novelty 改为数学不变量距离，代理评估器与程序共演化，代理误差界进入准入。
+- `F3-N02` CPE：代理输出区间上界，只有上界不足时才真实评估。
+- `F3-N03` FGS-ME：经验先写成可证伪四元组，过三探针才进 global skills。
+- `F3-N04` HNOS：只在保持全纯/规范等价的变换子群内生成候选算子。
+- 八条假设均含前提、预期效应与验证器；`ATTESTED=0` 保持不变。
+
+### 9.5 复用验证与证据局限
+
+- `query_frontier.py` 四类检索通过（不变量 novelty、代理评估器、假设过滤、`--id --related` 追溯新旧连接）；WorkBuddy 完成一次真实检索 + 科研复用演示，产出 IGCEPS 最小可证伪实验设计（私有 `reuse/demo_2026-12-07.md`）。
+- 观察入库三次运行最终 `created=0 / skipped=42`，无重复；首次映射器误读 TypedDict 导致 ID 为 null，已从上游去重结果重建，未新增重复观察。
+- **EvoScientist LLM 后端仍未配置**：未执行真实 agent 轮次，未产生付费调用；原创架构与跨域迁移均未实验验证。
 

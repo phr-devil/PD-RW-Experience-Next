@@ -25,7 +25,10 @@ knowledge/
   skills/cross-algorithm-graph/SKILL.md          # 可移植技能，任何 Agent 可直接读取
   tools/migrate_v06.py                           # 幂等迁移脚本（只写私有库）
   tools/verify_migration.py                      # 只读完整性核验
-  tools/query.py                                 # 轻量跨 Agent 检索入口
+  tools/query.py                                 # v0.6 轻量跨 Agent 检索入口
+  tools/ingest_fork03.py                         # FORK-03 学习成果 → EvoScientist 原生记忆（幂等）
+  tools/query_frontier.py                        # FORK-03 前沿知识按需检索
+  tools/verify_frontier.py                       # FORK-03 账本只读完整性核验
 MIGRATION.md                                     # v0.6 → A/B/C 层的迁移方案
 HANDOFF.md                                       # 项目状态与交接
 ```
@@ -36,7 +39,7 @@ HANDOFF.md                                       # 项目状态与交接
 
 - A 层观察文件：`---` frontmatter 含 `id / created_at / summary / memory_type / scope / source`，正文为 `## Observation`、`## Why It Matters`、`## Evidence`。ID 由内容哈希生成，不能自定义。示例见 `knowledge/templates/observation.md`。
 - `memory_type`：`semantic`（理论/机制/框架）、`procedural`（方法/可操作步骤）、`episodic`（具体经历）。`scope`：`global` / `project`。
-- C 层节点 ID 是自己分配的稳定 ID（如 `ALG-XXXX`、`THE-XXXX`），通过边文件的 `native_observation_id` 字段回指 A 层 `O-*`，不覆盖上游 ID。
+- C 层节点 ID 是自己分配的稳定 ID（如 `ALG-XXXX`、`THE-XXXX`），通过边文件的 `native_observation_id` 字段回指 A 层 `O-*`，不覆盖上游 ID。FORK-03 使用独立命名空间 `F3-*`，与 v0.6 账本分目录存放，互不覆盖；Schema 已扩展允许 `F3-` 前缀。
 - B 层技能：`SKILL.md` 的 `name` 必须与目录名一致，`metadata.version` 必须加引号；校验脚本来自 EvoSkills `.github/scripts/validate_skills.py`。
 
 ## 4. 跨 Agent 复用方式
@@ -49,6 +52,8 @@ HANDOFF.md                                       # 项目状态与交接
 | ChatGPT | 以知识文件或项目文件形式上传 `SKILL.md` | 上传 `exports/sanitized/` 中经人工复核的脱敏快照 |
 
 **按需检索工具**：`knowledge/tools/query.py` 复用上游 `search_documents`（ASCII 词 + CJK 二元切分 + IDF），支持 `--query`、`--scope public`、`--kind`、`--id` 与 `--related`，只输出命中的标题/ID/状态/证据等级/来源/少量片段。默认 `all` 会返回私有 case，输出不得直接外发；对外只能使用 `--scope public`。
+
+**FORK-03 检索工具**：`knowledge/tools/query_frontier.py` 用同一上游排序器检索前沿学习账本，支持 `--query`、`--kind`、`--status`、`--scope public`、`--id ... --related --json`。`--id --related` 同时返回类型化边、证据记录、可证伪假设与原生观察映射，可追溯新旧知识连接。输入仍是纯文本，任何 Agent 都能调用。
 
 **最小可移植单元**：`SKILL.md` + `references/`（纯文本、无私有依赖）。所有 Agent 均能读取，但只有 EvoScientist 会自动维护 A 层记忆、只有支持 skill 协议的 Agent 会自动激活 B 层技能。
 
@@ -67,3 +72,12 @@ HANDOFF.md                                       # 项目状态与交接
 - 21 条科研经验、14 条可复用模块元数据、8 个自研核心模块、3 个 MIT vendor 模块、审计报告与冻结哈希分别归类存放；代码不进公开仓库。
 - 幂等指纹 `7f0301ea1990454404b64a32b99d42118860058abf3445b62907cc8e3cc8cd90`，连续运行不变；`verify_migration.py` 报告 PASS。
 - WorkBuddy 已用 `query.py` 完成一次检索与复用演示（私有库 `reuse/demo_2026-12-07.md`）；EvoScientist LLM 后端未配置，真实 agent 轮次仍阻塞。
+
+## 7. FORK-03 前沿学习层
+
+- 独立私有账本 `fork03/ledger/`：43 条目、51 类型化边、32 证据记录、8 条 UNVERIFIED 假设、42 条原生观察 ID 映射；`fork03/assets/` 保存 6 份 Apache-2.0 代码蓝本（含 commit/SHA-256/NOTICE）、伪代码文档与 2 个候选 Skill；`fork03/reuse/` 保存 WorkBuddy 探索复用演示。
+- 状态语义：公开论文/源码事实记 `PUBLISHED`，推断记 `CANDIDATE`，原创未验证记 `HYPOTHESIS`，论文提出但源码缺失记 `UNIMPLEMENTED_CLAIM`；`ATTESTED` 始终为 0。
+- A 层增量：42 条新观察以 `source_session_id=FORK-03:<ID>` 写入，与 v0.6 的 397 条并存；`ingest_fork03.py` 可从上游去重结果重建映射而不重复写入。
+- B 层候选：`evaluator-first-discovery`、`falsification-gated-memory` 通过 EvoSkills 官方校验，但仅存私有候选目录，**未安装、未晋升**；晋升需过证伪门禁与人工审批。
+- 跨 Agent：使用 `query_frontier.py --json` 获取按需结果；`--scope public` 只返回公开文献来源条目，原创候选与失败案例仍留私有库。
+- 完整性：`verify_frontier.py` 报告 PASS，指纹 `03d69a98…ca010c`；FORK-02 冻结层指纹 `7f0301ea…cd90` 不受影响。
