@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Unified, budget-limited cross-agent knowledge entry point (FORK-04).
 
-One CLI over all three private ledgers (v0.6 / FORK-03 / FORK-04).  It returns a
+One CLI over all four private ledgers (v0.6 / FORK-03 / FORK-04 / SCIENCE-LEARN-01).  It returns a
 small "bundle" with classification, provenance, evidence and typed relations, so
 a calling agent never has to read the whole knowledge base.
 
@@ -110,7 +110,7 @@ def load_all() -> tuple[list[dict], dict[str, list[dict]], dict[str, list[dict]]
     edges["v0.6"] = _read(KNOWLEDGE_DIR / "ledger" / "knowledge_edges.jsonl")
     evidence["v0.6"] = []
 
-    for layer in ("fork03", "fork04"):
+    for layer in ("fork03", "fork04", "science-learn-01", "science-learn-02"):
         base = KNOWLEDGE_DIR / layer / "ledger"
         rows = _read(base / "entries.jsonl")
         for row in rows:
@@ -212,6 +212,19 @@ def related_bundle(eid: str, rows: dict[str, dict], edges: dict, evidence: dict)
         native = _read(KNOWLEDGE_DIR / "fork04" / "ledger" / "native_map.jsonl")
         out["state_evolution"] = [m for m in evo if m.get("entry_id") == eid]
         out["native"] = [m for m in native if m.get("id") == eid]
+    if layer == "science-learn-01":
+        hyp = _read(KNOWLEDGE_DIR / "science-learn-01" / "ledger" / "hypotheses.jsonl")
+        native = _read(KNOWLEDGE_DIR / "science-learn-01" / "ledger" / "native_map.jsonl")
+        out["hypotheses"] = [h for h in hyp if h.get("source_entry") == eid]
+        out["native"] = [m for m in native if m.get("id") == eid]
+    if layer == "science-learn-02":
+        hyp = _read(KNOWLEDGE_DIR / "science-learn-02" / "ledger" / "hypotheses.jsonl")
+        native = _read(KNOWLEDGE_DIR / "science-learn-02" / "ledger" / "native_map.jsonl")
+        inventory = _read(KNOWLEDGE_DIR / "science-learn-02" / "ledger" / "code_inventory.jsonl")
+        out["hypotheses"] = [h for h in hyp if h.get("source_entry") == eid]
+        out["native"] = [m for m in native if m.get("id") == eid]
+        out["code"] = [c for c in inventory
+                       if c.get("url") == (row.get("source_binding") or {}).get("code_url")]
     return out
 
 

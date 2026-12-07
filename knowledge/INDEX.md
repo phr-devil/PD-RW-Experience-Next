@@ -77,20 +77,37 @@ python knowledge/tools/reuse.py --query "<topic>" --limit 4 --json
 python knowledge/tools/reuse.py --id <ID> --related --scope all --json
 ```
 
-`reuse.py` 一次覆盖 v0.6 / FORK-03 / FORK-04 三层账本（共 **556** 条聚合记录），按资产类别返回小包，默认 `public`，私有读取需显式授权。
+`reuse.py` 一次覆盖 v0.6 / FORK-03 / FORK-04 / SCIENCE-LEARN-01 / SCIENCE-LEARN-02 五层账本（共 **633** 条聚合记录），按资产类别返回小包，默认 `public`，私有读取需显式授权。
 
-| 宿主 | 实测状态 |
+| 宿主 | 实测状态（FORK-05） |
 |---|---|
-| WorkBuddy | TESTED（本地 CLI 实跑并完成实验设计） |
+| WorkBuddy | TESTED |
+| Antigravity | TESTED |
+| Codex CLI | PARTIAL（本机 exec helper 1223） |
 | EvoScientist | PARTIAL（原生读写通过；无 LLM 轮次） |
-| Codex / Gemini CLI / Antigravity / ChatGPT | UNTESTED（仅格式可移植） |
+| Gemini CLI | NOT_INSTALLED |
+| ChatGPT / Gemini Web | EXPORT_ONLY |
 
-未测试宿主不得标记为已兼容。详见 `knowledge/guides/CROSS_AGENT_REUSE.md`。
+详见 `knowledge/guides/CROSS_AGENT_REUSE.md`。
 
 ## 4b. FORK-04 聚合统计（无条目正文）
 
 - 新增验证闭环层：5 条记录（3 条窄范围 ATTESTED、1 CANDIDATE、1 HYPOTHESIS）、5 条类型化边、5 条证据、7 条状态演化。
 - 公开可复用的规则：知识应优先注入**表示与结构约束**而非答案；代码蓝本不是可执行成果；未验证假设不晋级。原始实验日志、私有账本与实验代码均不在本仓库。
+
+## 4c. SCIENCE-LEARN-01 聚合统计（长期学习首轮，无条目正文）
+
+- 新增长期学习层：16 条公开来源条目、17 条类型化边、16 条证据绑定、16 条原生观察、5 条 `UNVERIFIED` 假设、2 个候选 Skill、1 份伪代码蓝本。
+- 主题：测试时缩放协议化、失败反馈方向性负结果、评估器共演化、执行接地科研闭环、形式化证明搜索、持久池回溯、状态空间模型的跨域重解释。
+- 全部原创构想保持 `HYPOTHESIS / UNVERIFIED`；本层 `ATTESTED=0`，未做新实验、未晋升技能。
+- 复用入口不变：`reuse.py --query` / `--id <ID> --related` 已覆盖该层；候选 Skill 仅存私有目录，未安装。
+
+## 4d. SCIENCE-LEARN-02 聚合统计（下一代架构与数学机制，无条目正文）
+
+- 私有子层：61 条公开来源条目（58 篇近一年论文 + 3 个经典数学根源）、61 条证据绑定、45 条类型化边、8 条 `UNVERIFIED` 假设、61 条原生观察映射、16 项开源框架元数据（14 项许可证已核、2 项未核）、3 个候选 Skill、1 份伪代码蓝本。
+- 主题：动态电路与可寻址递归记忆、双时间尺度读出、路由几何与拥塞定价、测试时学习与局部/持续学习、事件驱动与热力学/神经形态计算、最优传输与谱/几何分析的可计算界、逆问题与形式化认证、因果可识别性。
+- 与既有层的关系：45 条边含指向 Koopman/Mercer/Kolmogorov 经典根源、SCIENCE-LEARN-01 原则与 FORK-04 实验记录的类型化连接；未改任何冻结层。
+- 本层 `ATTESTED=0`；未做新实验、未复制或执行外部源码、未上传私有资产；候选 Skill 均通过 EvoSkills 格式校验但未安装未晋升。
 
 ## 5. 发布边界
 

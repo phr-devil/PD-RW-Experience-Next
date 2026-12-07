@@ -115,3 +115,20 @@ HANDOFF.md                                       # 项目状态与交接
 - **调用纪律**：全局 Skill `cross-agent-knowledge-reuse` 按需触发（相关科研任务才调用），只取命中 bundle，禁止全量读取；CANDIDATE/HYPOTHESIS 不升级，reference_code 只作蓝本。
 - **隐私**：公开仓库无私有库绝对路径、无私有条目正文/原始证据/凭据；历史文档中的本机路径已改为环境变量说明，验证脚本不再内置机器默认路径。
 - **保留限制（不再重复测试）**：Codex 执行器错误 1223；EvoScientist 无模型后端；Gemini CLI 未安装；网页端手动粘贴导出包；`F4-N01` 未验证；`F3-*` 候选 Skill 未晋升。
+
+## 11. SCIENCE-LEARN-01 长期学习层（首轮）
+
+- 私有子层 `science-learn-01/ledger/`：16 条公开来源条目、17 条类型化边、16 条证据、5 条 `UNVERIFIED` 假设、16 条原生观察映射；`reuse.py` 已注册为第四层，统一检索从 556 增至 **572** 条。
+- 学习范围：测试时缩放的三轴形式化与协议化评测；自我修改的方向性负结果；RQGM 纪元化评估器共演化；Co-Scientist 执行接地闭环；AlphaProof Nexus 形式化证明搜索；持久前缀池随机回溯；DGM 开放式档案；HADES 图信号处理重解释 Mamba2；SSD 编译器友好结构与可移植缓存。
+- 新增原则：评估器共演化须锚定不可变金标准并擦除陈旧效用；反馈写入须过方向性三分量；协议是结果的一部分；有噪评分下不不可逆剪枝。均标 `PUBLISHED` 来源支撑的原则，不冒充实验结论。
+- 可复用成果：两份候选 Skill（`directedness-gated-feedback`、`protocol-indexed-evaluation`，EvoSkills 校验通过、未安装未晋升）与一份伪代码蓝本（外部源码仅记元数据与许可证，未复制、未执行）。
+- 原创构想 `S1-H01`～`S1-H05` 全部 `UNVERIFIED`；本层 `ATTESTED=0`，未新增实验、未改冻结层、未改上游源码。
+- 复用入口不变：`reuse.py --query` / `--id <ID> --related`；新层条目可通过公开来源检索，假设需 `--scope all`。
+
+## 12. SCIENCE-LEARN-02 长期学习层（下一代架构与数学机制）
+
+- 私有子层 `science-learn-02/ledger/`：61 条公开来源条目（58 篇近一年论文 + 3 个经典根源）、61 条证据绑定、45 条类型化边、8 条 `UNVERIFIED` 假设、61 条原生观察映射、16 项框架元数据；`reuse.py` 注册为第五层，统一检索 572 → **633** 条。
+- 学习范围：逐 token 可重连电路、可寻址仿射块记忆与双时间尺度读出、MoE 路由几何与拥塞定价、测试时/局部/持续学习与反向传播替代、事件驱动与神经形态/热力学计算、Sinkhorn 与 TT/RKHS/Hodge/Koopman/谱图理论的可计算界、变分正确算子学习与函数空间认证、逆问题后验采样、因果可识别性、科研审计智能体。
+- 新增原则：记忆可档案化并按结构键寻址；局部学习的容量瓶颈是层梯度信息多样性；算子深度应与稳定求解器迭代对齐；证书（函数界、谱界、可识别性条件）应前置于知识准入；梯度不可用时可用 OT 重心前向搜索。
+- 可复用成果：3 个候选 Skill（`addressable-recurrent-memory`、`identifiability-gated-causal-claims`、`solver-aligned-operator-design`，EvoSkills 校验通过、未安装未晋升）与 1 份伪代码蓝本；外部源码仅登记公开地址与许可证（14 项许可证已核、2 项未核），未复制、未执行。
+- 原创构想 `S2-H01`～`S2-H08` 全部 `UNVERIFIED`；本层 `ATTESTED=0`，未新增实验、未改冻结层与上游源码。
