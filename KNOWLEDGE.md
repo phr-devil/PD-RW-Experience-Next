@@ -132,3 +132,11 @@ HANDOFF.md                                       # 项目状态与交接
 - 新增原则：记忆可档案化并按结构键寻址；局部学习的容量瓶颈是层梯度信息多样性；算子深度应与稳定求解器迭代对齐；证书（函数界、谱界、可识别性条件）应前置于知识准入；梯度不可用时可用 OT 重心前向搜索。
 - 可复用成果：3 个候选 Skill（`addressable-recurrent-memory`、`identifiability-gated-causal-claims`、`solver-aligned-operator-design`，EvoSkills 校验通过、未安装未晋升）与 1 份伪代码蓝本；外部源码仅登记公开地址与许可证（14 项许可证已核、2 项未核），未复制、未执行。
 - 原创构想 `S2-H01`～`S2-H08` 全部 `UNVERIFIED`；本层 `ATTESTED=0`，未新增实验、未改冻结层与上游源码。
+
+## 13. SCIENCE-LEARN-03 源码学习层（先进算法与计算架构）
+
+- 私有子层 `science-learn-03/ledger/`：30 条源码级条目、30 条证据绑定、36 条类型化边、8 条 `UNVERIFIED` 假设、30 条原生观察映射、30 项框架元数据、15 个最小计算模块蓝本、8 条数值核验记录；`reuse.py` 注册为第六层，统一检索 633 → **663** 条。
+- 学习范围：FLA/Mamba/RWKV/RetNet/LoomFormer/xLSTM/Based/GDN 的递归状态与分块核；KAN/TTT/ViTTT/local-SSL/PotentialEP/polystep/AdaMEM 的非标准学习机制；谱卷积、DeepONet、DeepXDE、torchdiffeq、Diffrax、TorchLean、DCP 的科学计算与认证；Norse/SpikingJelly/Lava/eventax/ExSpike/quimb/TensorNetwork 的事件驱动与张量网络。
+- 核心认识：递归状态更新可统一为仿射写入模板；分块-递归对拍可作为正确性证书；测试时快权重写入可迁移到算子层；局部学习的瓶颈是梯度预测误差；谱截断尾能量可作为结构先验；精确事件梯度只在稀疏且可根查找时有优势；双层证书可前置为入库门禁。
+- 可复用成果：3 个候选 Skill（状态递归统一、事件/代理梯度门禁、证书优先准入，均过 EvoSkills 校验未安装未晋升）与 15 个最小模块蓝本，其中 6 个经独立 numpy 重实现通过性质核验；源码只读未执行，不宣称复现上游框架。
+- 纠错：`superDeepG` 实为 CROWN 几何认证、`GLMC` 实为无标签模型选择；仓库迁移/归档与许可证（NVIDIA NC、CC BY-NC-SA、Solderpad HW 2.0、LGPL）按实测标注。原创构想 `S3-H01`～`S3-H08` 全部 `UNVERIFIED`；本层 `ATTESTED=0`。

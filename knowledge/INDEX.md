@@ -77,7 +77,7 @@ python knowledge/tools/reuse.py --query "<topic>" --limit 4 --json
 python knowledge/tools/reuse.py --id <ID> --related --scope all --json
 ```
 
-`reuse.py` 一次覆盖 v0.6 / FORK-03 / FORK-04 / SCIENCE-LEARN-01 / SCIENCE-LEARN-02 五层账本（共 **633** 条聚合记录），按资产类别返回小包，默认 `public`，私有读取需显式授权。
+`reuse.py` 一次覆盖 v0.6 / FORK-03 / FORK-04 / SCIENCE-LEARN-01/02/03 六层账本（共 **663** 条聚合记录），按资产类别返回小包，默认 `public`，私有读取需显式授权。
 
 | 宿主 | 实测状态（FORK-05） |
 |---|---|
@@ -108,6 +108,14 @@ python knowledge/tools/reuse.py --id <ID> --related --scope all --json
 - 主题：动态电路与可寻址递归记忆、双时间尺度读出、路由几何与拥塞定价、测试时学习与局部/持续学习、事件驱动与热力学/神经形态计算、最优传输与谱/几何分析的可计算界、逆问题与形式化认证、因果可识别性。
 - 与既有层的关系：45 条边含指向 Koopman/Mercer/Kolmogorov 经典根源、SCIENCE-LEARN-01 原则与 FORK-04 实验记录的类型化连接；未改任何冻结层。
 - 本层 `ATTESTED=0`；未做新实验、未复制或执行外部源码、未上传私有资产；候选 Skill 均通过 EvoSkills 格式校验但未安装未晋升。
+
+## 4e. SCIENCE-LEARN-03 聚合统计（核心源码与计算机制，无条目正文）
+
+- 私有子层：30 条源码级条目（逐条 WebFetch 读取 raw.githubusercontent.com 核心文件）、30 条证据绑定、36 条类型化边、8 条 `UNVERIFIED` 假设、30 条原生观察映射、30 项框架元数据、15 个最小计算模块蓝本、8 项数值核验记录、3 个候选 Skill。
+- 三组类别：递归记忆/状态空间（FLA、Mamba SSD、RWKV、RetNet、LoomFormer、xLSTM、Based、GatedDeltaNet）；新型学习机制（KAN、TTT、ViTTT、local-SSL、PotentialEP、polystep、AdaMEM 等）；神经算子/科学计算/认证与物理启发（SpectralConv、DeepONet、DeepXDE、torchdiffeq、Diffrax、TorchLean、DCP、Norse、SpikingJelly、Lava、eventax、ExSpike、quimb/TensorNetwork 等）。
+- 验证状态严格分层：上游源码**已读但未执行**；6 个最小模块（`MOD-S301/304/315/317/323/324`）用独立 numpy 重实现通过性质核验，其余 9 个仅为蓝本；不宣称复现了上游框架。
+- 与既有层的关系：36 条边连接本层与 FORK/SCIENCE 早期层；纠错记录：superDeepG 实为 CROWN 几何鲁棒性认证工具而非无梯度学习框架，GLMC 为无标签模型选择而非物理计算框架；若干仓库已迁移/归档/改名，按实测标注。
+- 本层 `ATTESTED=0`；未下载模型/数据、未付费、未改冻结层与上游源码；候选 Skill 校验通过但未安装未晋升。
 
 ## 5. 发布边界
 

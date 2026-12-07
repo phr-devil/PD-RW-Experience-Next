@@ -270,3 +270,12 @@ python -m pytest -q --basetemp=<writable-tmp> tests/test_observation_memory.py t
 - 跨领域认识：记忆可从「单一压缩状态」改为「可寻址的转移档案」；局部学习规则的瓶颈是层梯度信息多样性而非优化器；求解器对齐的深度只降截断误差；形式化与谱证书应作为知识准入而非事后校验；因果声明必须先过可识别性前置检查。
 - 下一代构想 `S2-H01`～`S2-H08` 全部 `UNVERIFIED`，均含前提、预期效应、验证器与反例条件；本轮未做实验、未复制或执行源码、未改冻结账本与上游源码、未付费。
 - 公开仓库改动：检索注册 `reuse.py` 与聚合文档 `HANDOFF.md` / `KNOWLEDGE.md` / `knowledge/INDEX.md`；本轮与上一轮未提交项一并提交推送，私有条目正文、原始证据、许可证明细、候选技能与蓝本均不入库。
+
+## 15. SCIENCE-LEARN-03｜先进算法源码学习与计算架构重构（2026-12-07）
+
+- 继承 633 条知识；从论文级积累转向源码级学习，四组并行读取 30 个框架的核心 raw 源文件（Triton 分块核、选择性扫描、RWKV 时间混合、RetNet 保留、xLSTM 稳定化、Taylor 特征、TTT 闭式写入、KAN 样条、局部学习、EP、OT 粒子步、谱卷积、DeepONet、DeepXDE、伴随求解、形式化证书、LIF/事件梯度、硬件事件压缩、张量网络等），抽查 GatedDeltaNet `chunk.py` 与 NeuralOperator `spectral_convolution.py` 原文一致性。
+- 新增私有层：30 条源码级条目、30 条证据、36 条类型化边（schema PASS）、8 条 `UNVERIFIED` 假设、30 条原生观察（二次入库 `created=0`，幂等）、30 项框架元数据、15 个最小计算模块、8 条数值核验记录、3 个候选 Skill（均过 EvoSkills 校验、未安装未晋升）；统一检索 633 → **663** 条。
+- 验证边界：上游源码只读未执行；6 个最小模块经独立 numpy 重实现通过性质核验（delta 擦写恢复、纯衰减、20k 步归一化稳定、rFFT 截断能量与 Parseval、LIF 复位不变量、Bernstein 区间覆盖、Sinkhorn 双随机收敛），其余 9 个仅蓝本；不宣称复现上游框架。
+- 跨架构认识：递归状态可统一为 `S'=α⊙S+β·erase(S,k,v)·k^T`，差异只在衰减形状、擦写项和归一化；门控 delta 与 RWKV7 同属 erase-then-write；求解器/证书/可识别性检查应前置为知识准入；事件精确梯度与代理梯度不可混用同一损失解释。
+- 纠错与边界：superDeepG 是 CROWN 几何鲁棒性认证工具（非无梯度学习框架），GLMC 是无标签模型选择（非物理计算框架）；Mamba2 已并入 mamba 主仓、若干旧仓库 404/迁移/归档；NVIDIA NC 与 CC BY-NC-SA 许可不可直接商用。
+- 下一代构想 `S3-H01`～`S3-H08` 全部 `UNVERIFIED`，均含前提、预期效应、验证器与反例条件；未下载模型/数据、未付费、未改冻结账本与上游源码。

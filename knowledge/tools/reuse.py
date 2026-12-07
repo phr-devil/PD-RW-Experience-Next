@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Unified, budget-limited cross-agent knowledge entry point (FORK-04).
 
-One CLI over all four private ledgers (v0.6 / FORK-03 / FORK-04 / SCIENCE-LEARN-01).  It returns a
+One CLI over all six private ledgers (v0.6 / FORK-03 / FORK-04 / SCIENCE-LEARN-01/02/03).  It returns a
 small "bundle" with classification, provenance, evidence and typed relations, so
 a calling agent never has to read the whole knowledge base.
 
@@ -110,7 +110,7 @@ def load_all() -> tuple[list[dict], dict[str, list[dict]], dict[str, list[dict]]
     edges["v0.6"] = _read(KNOWLEDGE_DIR / "ledger" / "knowledge_edges.jsonl")
     evidence["v0.6"] = []
 
-    for layer in ("fork03", "fork04", "science-learn-01", "science-learn-02"):
+    for layer in ("fork03", "fork04", "science-learn-01", "science-learn-02", "science-learn-03"):
         base = KNOWLEDGE_DIR / layer / "ledger"
         rows = _read(base / "entries.jsonl")
         for row in rows:
@@ -225,6 +225,19 @@ def related_bundle(eid: str, rows: dict[str, dict], edges: dict, evidence: dict)
         out["native"] = [m for m in native if m.get("id") == eid]
         out["code"] = [c for c in inventory
                        if c.get("url") == (row.get("source_binding") or {}).get("code_url")]
+    if layer == "science-learn-03":
+        hyp = _read(KNOWLEDGE_DIR / "science-learn-03" / "ledger" / "hypotheses.jsonl")
+        native = _read(KNOWLEDGE_DIR / "science-learn-03" / "ledger" / "native_map.jsonl")
+        inventory = _read(KNOWLEDGE_DIR / "science-learn-03" / "ledger" / "code_inventory.jsonl")
+        mods = _read(KNOWLEDGE_DIR / "science-learn-03" / "ledger" / "code_modules.jsonl")
+        verif = _read(KNOWLEDGE_DIR / "science-learn-03" / "ledger" / "verification.jsonl")
+        out["hypotheses"] = [h for h in hyp if h.get("source_entry") == eid]
+        out["native"] = [m for m in native if m.get("id") == eid]
+        out["code"] = [c for c in inventory
+                       if c.get("url") == (row.get("source_binding") or {}).get("code_url")]
+        out["modules"] = [m for m in mods if m.get("source_entry") == eid]
+        mids = {m["module_id"] for m in out["modules"]}
+        out["verification"] = [v for v in verif if v.get("module_id") in mids]
     return out
 
 
