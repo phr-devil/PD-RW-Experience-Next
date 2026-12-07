@@ -12,7 +12,8 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO_ROOT))
 
 KNOWLEDGE_DIR = Path(os.environ["PD_RW_KNOWLEDGE_DIR"]).resolve()
-DATA_DIR = Path(os.environ.get("EVOSCIENTIST_DATA_DIR", "D:/workbuddy-work/.workbuddy/research/evoscientist-data")).resolve()
+# No machine-specific default: the research data dir is always supplied by env.
+DATA_DIR = Path(os.environ["EVOSCIENTIST_DATA_DIR"]).resolve()
 FORK_DIR = KNOWLEDGE_DIR / "fork03"
 LEDGER = FORK_DIR / "ledger"
 SCHEMA = REPO_ROOT / "knowledge/schema/cross-algorithm-relations.schema.json"

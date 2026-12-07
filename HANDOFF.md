@@ -6,9 +6,9 @@
 
 - 目标仓库 `phr-devil/PD-RW-Experience-Next` 原先为**空的非 Fork**（0 分支/提交/标签/发布/Issue/PR）。确认无内容后重命名为 `phr-devil/PD-RW-Experience-Next-Reserved` 保留。
 - 随后通过 GitHub 官方 Fork 从 `EvoScientist/EvoScientist` 创建同名新仓库：`isFork=true`，parent=`EvoScientist/EvoScientist`，默认分支 `main`。
-- 本地目录 `D:/workbuddy-work/PD-RW-Experience-Next`，`origin` 指向自己的 Fork，`upstream` 指向官方上游。
+- 本地为本仓库工作树，`origin` 指向自己的 Fork，`upstream` 指向官方上游（具体路径由宿主环境决定，不入公开仓库）。
 - 版本：EvoScientist **v0.4.6**，HEAD `512209df8446fe4c4b8db89a073ee64f3dfdb925`（2026-12-05，`release: v0.4.6 (#937)`）；本地含 **892 条上游提交**，Apache-2.0 `LICENSE` 完整保留。发起时与 `upstream/HEAD` 完全一致。
-- 官方 EvoSkills 另作只读浅克隆到 `D:/workbuddy-work/.workbuddy/research/EvoSkills`，HEAD `3b675e74`（2026-12-01），**未合并进 Fork**，仅作为可复用技能来源。
+- 官方 EvoSkills 另作仓库外只读浅克隆（HEAD `3b675e74`，2026-12-01），**未合并进 Fork**，仅作为可复用技能来源。
 
 ## 2. 上游实际能力（代码核查，非文档推断）
 
@@ -31,7 +31,7 @@
 
 ## 3. 运行与兼容性验证结果
 
-- 环境：Windows，Python 3.12.10（上游安装脚本固定 3.12），uv 0.13.13；依赖按 `uv.lock --frozen` 安装到仓库外隔离目录 `D:/workbuddy-work/.workbuddy/research/evoscientist-runtime`。
+- 环境：Windows，Python 3.12.10（上游安装脚本固定 3.12），uv 0.13.13；依赖按 `uv.lock --frozen` 安装到仓库外隔离运行时目录（路径由宿主环境决定）。
 - CLI 真实运行：`python -m EvoScientist --version` → `EvoScientist 0.4.6`；`--help` 正常列出 config/mcp/sessions/server/workspace 等命令组。
 - 定向测试：`pytest tests/test_observation_memory.py tests/test_autoskills.py tests/test_skills_manager.py tests/test_autoskills_api.py tests/test_mcp_registry.py tests/test_backends.py tests/test_paths.py` → **1906 passed, 82 skipped, 2 failed**。两例失败为 Windows 缺少创建符号链接特权（`WinError 1314`），非上游代码缺陷；首次运行时的 1913 errors 是系统临时目录权限问题，改用仓库内 TMP 后消失。
 - 技能安装实测：从 EvoSkills 本地路径成功安装 `evo-memory / paper-navigator / evomath-tao / paper-graph`，`list_skills` 正确返回 4 项。
@@ -52,7 +52,7 @@
 
 ## 5. 历史知识迁移方案（摘要）
 
-源资产在 `D:/workbuddy-work/workbuddy-experience/FRAMEWORK-01/experience/data/`：`knowledge_entries.jsonl` **508 条**（algorithm_mechanism 275 / framework 111 / research_method 47 / basic_theory 34 / hypothesis 28 / case 13）、`knowledge_edges.jsonl` **210 条**（related_to 118 / combines_with 42 / refines 24 / provides_tool_for 20 / transfers_to 4 / conflicts_with 2）、`update_events.jsonl` 40 条，另有 `LEARN-05` 等批次的假设、审计与原始证据。508/210/28 均已只读核验通过。完整映射、分期与门禁见 `MIGRATION.md`；FORK-01 时未迁移，FORK-02 已完成（见第 8 节），旧项目仍未修改。
+源资产在仓库外的旧 Experience 工作树（路径由宿主环境决定，见 `MIGRATION.md` 的变量约定）：`FRAMEWORK-01/experience/data/` 下 `knowledge_entries.jsonl` **508 条**（algorithm_mechanism 275 / framework 111 / research_method 47 / basic_theory 34 / hypothesis 28 / case 13）、`knowledge_edges.jsonl` **210 条**（related_to 118 / combines_with 42 / refines 24 / provides_tool_for 20 / transfers_to 4 / conflicts_with 2）、`update_events.jsonl` 40 条，另有 `LEARN-05` 等批次的假设、审计与原始证据。508/210/28 均已只读核验通过。完整映射、分期与门禁见 `MIGRATION.md`；FORK-01 时未迁移，FORK-02 已完成（见第 8 节），旧项目仍未修改。
 
 ## 6. 未解决问题 / 后续任务
 
@@ -192,3 +192,64 @@ python -m pytest -q --basetemp=<writable-tmp> tests/test_observation_memory.py t
 
 - **上游源码仍零改动**；新增公开文件：`knowledge/tools/reuse.py`、`knowledge/skills/cross-agent-knowledge-reuse/SKILL.md`、`knowledge/guides/CROSS_AGENT_REUSE.md`；更新 `knowledge/schema/cross-algorithm-relations.schema.json`、`HANDOFF.md`、`KNOWLEDGE.md`、`knowledge/INDEX.md`。
 - 限制：无模型后端，未做真实 EvoScientist agent 轮次；E1 只用一个数学问题与确定性变异桩，不能外推到 LLM 搜索；`F4-N01` 未验证；两臂都未达 minimax 下界；原始日志与私有账本未上传公开仓库；未产生付费调用。
+
+## 11. FORK-05：跨 Agent 部署与正式交付（已完成，交付冻结）
+
+### 11.1 宿主真实安装与部署
+
+先实测“是否安装”，再谈接入；纠正了此前把 Codex/Antigravity 标为“未安装”的推断：
+
+| 宿主 | 实测安装 | Skill 安装位置 | 部署状态 |
+|---|---|---|---|
+| WorkBuddy | 本会话宿主 | `~/.workbuddy/skills/cross-agent-knowledge-reuse/` | **TESTED** |
+| Antigravity | `agy` 1.5.20，`~/.gemini/bin/agy.exe` | `~/.gemini/config/skills/cross-agent-knowledge-reuse/` | **TESTED** |
+| Codex CLI | `codex` 0.162.1，`AppData/Local/Programs/OpenAI/Codex` | `~/.codex/skills/cross-agent-knowledge-reuse/` | **PARTIAL** |
+| EvoScientist | 隔离运行时 0.4.6 | 原生 observation 工具（无 LLM 后端） | **PARTIAL** |
+| Gemini CLI | 无 `gemini` 可执行文件 | 无（`.gemini` 属 Antigravity） | **NOT_INSTALLED** |
+| ChatGPT / Gemini Web | 网页端不能读本地文件 | 仅按需导出小包 | **EXPORT_ONLY** |
+
+**单库原则**：三台已装宿主只装薄 `SKILL.md` 指针 + `LOCAL.md`（本机说明），共用 `PD_RW_KNOWLEDGE_DIR` 指向的**同一私有库**；没有复制账本、没有第二份知识。所有宿主检索统一走私有库自带启动器 `retrieve.sh` / `retrieve.ps1`（设置 `PD_RW_KNOWLEDGE_DIR` + 转调 `knowledge/tools/reuse.py`，可用 `PD_RW_PYTHON` 覆盖解释器），绕开“系统 Python 缺 pydantic”与相对路径漂移。EvoSkills 官方校验器对两个技能均 PASS。
+
+### 11.2 真实验证（不是格式兼容推断）
+
+- **WorkBuddy TESTED**：本会话用共享启动器跑通 `--manifest`（556 条）与 `--id F4-E01 --related --scope all`（4 边 / 2 证据 / 1 状态演化，caller=workbuddy TESTED），并把结果用于科研判断。
+- **Antigravity TESTED**：`agy -p` 一次真实模型调用，发现并读取 `~/.gemini/config/skills/cross-agent-knowledge-reuse/SKILL.md`，运行共享启动器返回 `records=556`；该次调用把 rtk 目录临时加入 PATH 以通过其 PreToolUse 钩子（未改任何宿主配置）。
+- **Codex PARTIAL**：`codex exec` 真实模型调用（gpt-6-astra，17,100 tokens）成功发现 Skill 于 `~/.codex/skills/...` 并尝试运行共享命令；但本机执行器报 `ShellExecuteExW failed to launch setup helper: 1223`，未取回检索结果——如实保留 PARTIAL，不升级。
+- **EvoScientist PARTIAL**：CLI `--version` = 0.4.6；`git diff upstream/main -- EvoScientist/` 为空（源码零改动）。无模型后端，无真实 agent 轮次。
+- **冻结层未动**：`verify_migration.py` = PASS（508 条 / 210 边 / 480 CANDIDATE / 28 HYPOTHESIS / 0 ATTESTED），`verify_frontier.py` = PASS（指纹 `03d69a98…ca010c`）。未重跑 E1、未改旧账本。
+
+### 11.3 网页端轻量导出
+
+- 新增 `knowledge/tools/export_package.py` + 私有侧 `tools/export.sh`：按 `--query` / `--id` 导出**任务小包**（理论/机制/蓝本/已验证经验/证据指针），默认 `public`、白名单字段、带状态语义与“不外发”约定。
+- 私密挡位：`--scope all` 仅会话内使用，包首部打 `⚠ 私有范围导出`；`CASE-*`、`extra.raw`、本地绝对路径、原始证据文件一律不导出。
+- 实测：public 查询包 2102 字符、public ID 包 948 字符、private ID 包 1291 字符；对全部样本包做泄漏扫描（盘符路径 / legacy_root / staging_root / extra_raw 等）→ **NO LEAKAGE**。私有 F4-E01 在 public 模式下被正确拒绝。
+
+### 11.4 模型认证核查（复用合法订阅，不擅自付费）
+
+- 代码/文档核实 EvoScientist 支持的认证：API key、`custom-openai` / `custom-anthropic` 端点、Claude Pro/Max OAuth（ccproxy）、ChatGPT Plus/Pro OAuth（`EvoSci login chatgpt`），配置见 `docs/recipes/subscription-oauth.md` 与 `docs/guides/custom-endpoints.md`。
+- 本隔离环境：无 `~/.config/evoscientist/`、无 `chatgpt.json`/OAuth token、无 18101/18102/11434/8000 本地端点、`OPENAI_API_KEY` 等未设置。
+- 结论：**无法完成 EvoScientist 真实模型调用**，保留该限制；未部署大模型、未付费、未提取任何凭据。现有 Codex/Antigravity 订阅只用于其上自有 Skill 验证，不转借给 EvoScientist。
+
+### 11.5 本轮新增/更新公开文件
+
+新增：`knowledge/tools/export_package.py`、`knowledge/guides/LONG_TERM_USE.md`。
+更新：`knowledge/tools/reuse.py`（HOST_STATUS 按实测重写）、`knowledge/skills/cross-agent-knowledge-reuse/SKILL.md`（单库+启动器）、`knowledge/guides/CROSS_AGENT_REUSE.md`、本文件、`KNOWLEDGE.md`。
+私有侧（不入仓）：`private-knowledge/tools/{retrieve.sh,retrieve.ps1,export.sh}`、三宿主 `LOCAL.md`、`exports/web_packets/` 演示包。
+
+### 11.6 冻结交付
+
+- 公开仓库相对 `upstream/main` 仅新增文档/schema/模板/技能/工具；`EvoScientist/` 源码零改动。
+- **交付版本**：FORK-05 全部公开改动作为一个提交发布，稳定标签 `fork-05-final`（见第 12 节）。后续同步上游用 `git fetch upstream` 并只在公开文档层叠加，不碰源码。
+- 剩余限制：EvoScientist 无模型后端；Codex 命令执行受本机 exec helper 1223 阻断；Gemini CLI 未安装；网页端需手动粘贴导出包；`F4-N01` 等原创假设仍未验证；私有账本/日志/凭据未上传。
+
+## 12. FINAL｜正式运行状态（2026-12-07）
+
+- **正式运行**：集中框架开发结束，交付稳定版本 `fork-05-final`（`origin/main`）。此后只按长期指南使用与按需反馈，不再扩展框架、不重跑 E1、不改上游源码。
+- **提交范围**：FORK-05 尚未提交的公开文件一次性提交并推送；提交前逐项核查，公开仓库不含私有账本条目、原始科研证据、凭据、私有库绝对路径或本机用户目录。历史文档中的本机绝对路径已改为环境变量/占位说明。
+- **指南覆盖复核**：`knowledge/guides/LONG_TERM_USE.md` 逐项覆盖前沿论文学习、先进算法学习、数学机制凝练、算法机制复用、源码复用、原创架构探索、跨 Agent 检索、科研结果反馈，并保留五条硬边界。
+- **全局 Skill 复核**：`cross-agent-knowledge-reuse` 的 frontmatter description 明确“按需取用、够用即止”，正文写明仅相关科研任务触发、普通问答/纯执行/记忆维护/新论文浏览不调用，禁止全量读取账本；三台已装宿主的 Skill 副本与公开仓库同源，宿主私有说明仅留在宿主本机 `LOCAL.md`。
+- **正式使用入口**：
+  - 跨 Agent 检索：`bash "$PD_RW_KNOWLEDGE_DIR/tools/retrieve.sh" --query "<主题>" --limit 4 --json`（PowerShell 用 `retrieve.ps1`；`--manifest --host <宿主>` 看实测状态；`--id <ID> --related` 取完整 bundle）。
+  - 网页端：`bash "$PD_RW_KNOWLEDGE_DIR/tools/export.sh" --query "<主题>" --out packet.md`，把任务小包粘贴进网页，不给整库。
+  - 研究反馈：真实结果写入仓库外 `fork04` 风格账本，用 `ingest_native.py` 幂等回灌原生观察；假设不自动晋升。
+- **剩余限制（保留，不再重复测试或额外开发）**：Codex 本机 exec helper `ShellExecuteExW ... 1223` 阻断命令执行；EvoScientist 无模型后端/无 token/无端点，未做真实 agent 轮次；Gemini CLI 未安装；ChatGPT/Gemini Web 需手动粘贴导出包；`F4-N01` 等原创假设未验证；`F3-*` 候选 Skill 未晋升。

@@ -41,21 +41,51 @@ from EvoScientist.memory.types import (  # noqa: E402
 
 KNOWLEDGE_DIR = Path(os.environ["PD_RW_KNOWLEDGE_DIR"]).resolve()
 
+# Statuses are evidence-based (FORK-05, 2026-12-07). Never upgrade to TESTED
+# without a real skill-discovery + retrieval call from that host itself.
 HOST_STATUS = {
     "workbuddy": {
         "status": "TESTED",
-        "evidence": "local CLI invoked during FORK-02/03/04; retrieved knowledge used to design and interpret E1",
+        "evidence": (
+            "FORK-02/03/04 local retrieval used to design E1; FORK-05 real end-to-end: "
+            "shared launcher --manifest + --id F4-E01 --related + research use in this host"
+        ),
         "limitation": "only the local WorkBuddy process in this environment",
     },
     "evoscientist": {
         "status": "PARTIAL",
         "evidence": "native observation files written and read via upstream store/search APIs; CLI --version/--help run",
-        "limitation": "no LLM backend, so no real agent turn was executed",
+        "limitation": "no LLM backend configured, so no real agent turn was executed",
     },
-    "codex": {"status": "UNTESTED", "evidence": "", "limitation": "not installed in this environment"},
-    "gemini-cli": {"status": "UNTESTED", "evidence": "", "limitation": "not installed in this environment"},
-    "antigravity": {"status": "UNTESTED", "evidence": "", "limitation": "not available in this environment"},
-    "chatgpt": {"status": "UNTESTED", "evidence": "", "limitation": "no account or API call used"},
+    "codex": {
+        "status": "PARTIAL",
+        "evidence": (
+            "FORK-05: codex exec v0.162.1 real model call; skill discovered at "
+            "~/.codex/skills/cross-agent-knowledge-reuse/SKILL.md; shared command attempted by the model"
+        ),
+        "limitation": (
+            "command runner failed with ShellExecuteExW setup-helper error 1223 in this sandbox; "
+            "no retrieval result returned from inside Codex (stdin-closed single call)"
+        ),
+    },
+    "antigravity": {
+        "status": "TESTED",
+        "evidence": (
+            "FORK-05: agy 1.5.20 real print-mode call discovered/read the skill and ran the shared "
+            "launcher; caller reported records=556 (rtk supplied on PATH for this one call)"
+        ),
+        "limitation": "needs rtk on PATH for the host's PreToolUse hook; status is for this machine only",
+    },
+    "gemini-cli": {
+        "status": "NOT_INSTALLED",
+        "evidence": "no `gemini` executable on PATH, no gemini.exe found under user/AppData or workbuddy binaries",
+        "limitation": "~.gemini/config/skills exists but belongs to Antigravity, not a standalone Gemini CLI",
+    },
+    "chatgpt": {
+        "status": "EXPORT_ONLY",
+        "evidence": "ChatGPT web cannot access local files; FORK-05 adds export_package.py for task-scoped bundles",
+        "limitation": "no account/API call used; web host must paste an exported bundle manually",
+    },
 }
 
 

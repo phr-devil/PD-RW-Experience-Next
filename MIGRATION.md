@@ -9,7 +9,7 @@
 
 ## 1. 已核实的源资产
 
-位置：`D:/workbuddy-work/workbuddy-experience/`
+位置：仓库外的旧 Experience 工作树，由 `PD_RW_LEGACY_ROOT` / `PD_RW_STAGING_ROOT` 环境变量指定（实际路径不入公开仓库）。
 
 | 文件 | 内容 | 核验结果 |
 |---|---|---|
